@@ -1,9 +1,17 @@
 {
   "title": "Meteorites vs UFOs Detection Bias",
   "id": "lucassteuber/meteorites-ufos-detection-bias",
-  "licenses": [{"name": "CC0-1.0"}],
-  "subtitle": "Witnessed meteorite falls vs UFO reports across time and US states",
-  "description": "# Meteorites vs UFOs: Detection Bias Study\n\nBoth meteorite falls and UFO sightings depend on someone looking up at the right time. This dataset puts them side by side -- same timeframe, same geography -- to see where the patterns diverge.\n\n## What's Inside\n\nThree tables in one JSON file:\n\n| Section | Records | What It Is |\n|---------|---------|------------|\n| `temporal_comparison` | 124 | Year-by-year meteorite falls vs UFO reports (1900-2023) |\n| `state_comparison` | 58 | State-level counts and UFO-to-meteorite ratios |\n| `meteorite_detail` | 1,097 | Individual witnessed falls with US state assignment |\n\n## The Question\n\nMeteorite falls are real astronomical events. UFO sightings are... something else. But both require a human witness looking at the sky. So what drives the difference?\n\n- Population density? More people = more reports of both.\n- Cultural factors? Some states report far more UFOs per real sky event.\n- Time trends? UFO reports exploded after the 1990s. Meteorite documentation stayed steady.\n\n## Sources\n\n- **Meteoritical Bulletin (via NASA)** -- Public Domain -- https://www.lpi.usra.edu/meteor/\n- **National UFO Reporting Center (NUFORC)** -- Public Domain -- https://nuforc.org/",
-  "keywords": ["astronomy", "earth and nature", "science and technology"],
+  "licenses": [
+    {
+      "name": "CC0-1.0"
+    }
+  ],
+  "subtitle": "Witnessed meteorite falls beside UFO report counts, by year and US state",
+  "description": "# Meteorites vs UFOs: Detection Bias Study\n\nBoth witnessed meteorite falls and UFO reports need someone looking at the sky at the right moment. I put the two side by side, by year and by US state, to see how differently they behave. This is a small exploratory dataset, not a measurement of bias.\n\n## What's in the file\n\n| Table | Rows | What it is |\n|-------|------|------------|\n| `temporal_comparison` | 124 | Witnessed meteorite falls (worldwide) and UFO reports per year, 1900 to 2023 |\n| `state_comparison` | 58 | Falls and UFO reports per US state code, with a reports-per-fall ratio |\n| `meteorite_detail` | 1,097 | Every witnessed fall in the source catalog, with a rough US state guess |\n\n## Limitations\n\n- The state guesses are approximate: 14 of the 159 falls tagged as US are in Canada or Mexico, 34 are in a neighboring state, and the 2 Hawaii falls are missed.\n- States have 0 to 14 falls, so the ratios swing on a single fall.\n- Falls are worldwide and stop in 2013 (the catalog snapshot ends there); UFO reports are mostly from the US and mostly from 1995 on.\n- No population, area or reporting-effort data is included.\n\nFull column dictionary, methods and limitations: https://github.com/lukeslp/meteorites-ufos-detection-bias\n\n## Sources\n\n- **Meteoritical Bulletin Database** (The Meteoritical Society), as republished in NASA's \"Meteorite Landings\" dataset. NASA stated no license; the records are factual. https://www.lpi.usra.edu/meteor/\n- **National UFO Reporting Center (NUFORC)**: counts of reports per year and per state code only, computed from the kcimc/NUFORC scrape (January 2024). NUFORC reports are not public domain; see https://nuforc.org/terms/\n\nMy own work here is released under CC0 1.0. That cannot waive NUFORC's or The Meteoritical Society's rights, so credit both.",
+  "keywords": [
+    "astronomy",
+    "earth and nature",
+    "science and technology"
+  ],
   "isPrivate": true
 }
