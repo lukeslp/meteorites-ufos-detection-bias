@@ -7,19 +7,24 @@ detection patterns - both phenomena involve sky-watching, so when/where
 do people see real astronomical events vs report anomalous ones?
 
 Sources:
-- Witnessed Meteorite Falls (Meteoritical Bulletin, via NASA)
-- UFO Sightings by Year (NUFORC)
-- UFO Sightings by State (NUFORC)
+- Witnessed Meteorite Falls (Meteoritical Bulletin, via NASA), as published in
+  data-poems/witnessed-meteorite-falls
+- UFO report counts by year and by state code (NUFORC), computed from the
+  kcimc/NUFORC scrape on Hugging Face
+
+The default input paths are where the files lived when I built the dataset.
+Pass --meteorites, --ufo-by-year, --ufo-by-state and --out-dir to use others.
 
 Author: Luke Steuber
 """
 
+import argparse
 import json
 from pathlib import Path
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import datetime
 
-# Source paths
+# Default source paths
 METEORITES = Path.home() / 'datasets/witnessed-meteorite-falls/witnessed_meteorite_falls.json'
 UFO_BY_YEAR = Path.home() / 'html/datavis/data_trove/data/quirky/ufo_by_year.json'
 UFO_BY_STATE = Path.home() / 'html/datavis/data_trove/data/quirky/ufo_by_state.json'
@@ -159,17 +164,31 @@ def build_meteorite_detail(meteorites):
     return records
 
 
+def parse_args():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    ap.add_argument('--meteorites', type=Path, default=METEORITES,
+                    help='witnessed_meteorite_falls.json')
+    ap.add_argument('--ufo-by-year', type=Path, default=UFO_BY_YEAR,
+                    help='list of {"year", "count"} records')
+    ap.add_argument('--ufo-by-state', type=Path, default=UFO_BY_STATE,
+                    help='list of {"state", "count"} records')
+    ap.add_argument('--out-dir', type=Path, default=OUTPUT_DIR,
+                    help='where meteorites_ufos_detection_bias.json is written')
+    return ap.parse_args()
+
+
 def main():
+    args = parse_args()
     print("=" * 60)
     print("METEORITES & UFOs: DETECTION BIAS STUDY")
     print("=" * 60)
 
     # Load sources
-    with open(METEORITES) as f:
+    with open(args.meteorites) as f:
         meteorites = json.load(f)
-    with open(UFO_BY_YEAR) as f:
+    with open(args.ufo_by_year) as f:
         ufo_by_year = json.load(f)
-    with open(UFO_BY_STATE) as f:
+    with open(args.ufo_by_state) as f:
         ufo_by_state = json.load(f)
 
     print(f"Meteorite falls: {len(meteorites):,}")
@@ -194,20 +213,22 @@ def main():
     dataset = {
         'metadata': {
             'title': 'Meteorites & UFOs: Detection Bias Study',
-            'description': 'Comparing witnessed meteorite falls with UFO sighting reports to explore detection bias patterns. Both phenomena involve sky-watching, revealing how location, population density, and cultural factors affect what gets reported.',
+            'description': 'Witnessed meteorite falls beside counts of UFO reports, by year and by US state code. Exploratory: there is no population, area or reporting-effort normalization, and the state assignment of falls is approximate.',
             'created': datetime.now().strftime('%Y-%m-%d'),
             'sources': {
                 'meteorite_falls': {
                     'source': 'Meteoritical Bulletin (via NASA)',
                     'url': 'https://www.lpi.usra.edu/meteor/',
+                    'via': 'NASA Open Data Portal "Meteorite Landings", through data-poems/witnessed-meteorite-falls',
                     'records': len(meteorites),
-                    'license': 'Public Domain'
+                    'license': 'No license stated by NASA; compiled by The Meteoritical Society; factual records'
                 },
                 'ufo_sightings': {
                     'source': 'National UFO Reporting Center (NUFORC)',
                     'url': 'https://nuforc.org/',
+                    'via': 'kcimc/NUFORC on Hugging Face (scraped 2024-01-16); counts only',
                     'records': sum(e.get('count', 0) for e in ufo_by_state),
-                    'license': 'Public Domain'
+                    'license': 'Not public domain; see https://nuforc.org/terms/. Only aggregate counts are included'
                 }
             },
             'record_counts': {
@@ -222,9 +243,10 @@ def main():
     }
 
     # Save
-    OUTPUT_DIR.mkdir(exist_ok=True, parents=True)
+    out_dir = args.out_dir
+    out_dir.mkdir(exist_ok=True, parents=True)
 
-    output_path = OUTPUT_DIR / 'meteorites_ufos_detection_bias.json'
+    output_path = out_dir / 'meteorites_ufos_detection_bias.json'
     with open(output_path, 'w') as f:
         json.dump(dataset, f, indent=2, ensure_ascii=False)
 

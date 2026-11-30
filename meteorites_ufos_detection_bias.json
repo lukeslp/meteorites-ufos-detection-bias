@@ -1,20 +1,22 @@
 {
   "metadata": {
     "title": "Meteorites & UFOs: Detection Bias Study",
-    "description": "Comparing witnessed meteorite falls with UFO sighting reports to explore detection bias patterns. Both phenomena involve sky-watching, revealing how location, population density, and cultural factors affect what gets reported.",
+    "description": "Witnessed meteorite falls beside counts of UFO reports, by year and by US state code. Exploratory: there is no population, area or reporting-effort normalization, and the state assignment of falls is approximate.",
     "created": "2026-02-14",
     "sources": {
       "meteorite_falls": {
         "source": "Meteoritical Bulletin (via NASA)",
         "url": "https://www.lpi.usra.edu/meteor/",
+        "via": "NASA Open Data Portal \"Meteorite Landings\", through data-poems/witnessed-meteorite-falls",
         "records": 1097,
-        "license": "Public Domain"
+        "license": "No license stated by NASA; compiled by The Meteoritical Society; factual records"
       },
       "ufo_sightings": {
         "source": "National UFO Reporting Center (NUFORC)",
         "url": "https://nuforc.org/",
+        "via": "kcimc/NUFORC on Hugging Face (scraped 2024-01-16); counts only",
         "records": 131933,
-        "license": "Public Domain"
+        "license": "Not public domain; see https://nuforc.org/terms/. Only aggregate counts are included"
       }
     },
     "record_counts": {
