@@ -15,7 +15,6 @@ Sources:
 The default input paths are where the files lived when I built the dataset.
 Pass --meteorites, --ufo-by-year, --ufo-by-state and --out-dir to use others.
 
-Author: Luke Steuber
 """
 
 import argparse

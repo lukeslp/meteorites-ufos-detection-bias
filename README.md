@@ -179,15 +179,67 @@ states = load_dataset("lukeslp/meteorites-ufos-detection-bias", "state_compariso
 
 ## Reproducing
 
+The scripts use Python 3 and its standard library. Run the following from the repository root to prepare merge inputs offline from the published tables. This replays the merge; it does not independently rebuild the source data. I use the JSON snapshot present at repository revision `9eb3bd5`, with SHA-256 `41509e90b1f0e8b502357e67128a245a354b1242cdf383084953abd060e0b91a`.
+
 ```bash
+python3 - <<'PY'
+import hashlib
+import json
+from pathlib import Path
+
+source = Path('meteorites_ufos_detection_bias.json').read_bytes()
+expected = '41509e90b1f0e8b502357e67128a245a354b1242cdf383084953abd060e0b91a'
+if hashlib.sha256(source).hexdigest() != expected:
+    raise SystemExit('Dataset checksum differs from the documented snapshot')
+data = json.loads(source)
+fields = ('name', 'latitude', 'longitude', 'date',
+          'mass_g', 'meteorite_class', 'fall_type')
+inputs = {
+    'witnessed_meteorite_falls.json': [
+        {key: row[key] for key in fields}
+        for row in data['meteorite_detail']
+    ],
+    'ufo_by_year.json': [
+        {'year': row['year'], 'count': row['ufo_sightings']}
+        for row in data['temporal_comparison']
+    ],
+    'ufo_by_state.json': [
+        {'state': row['state'], 'count': row['ufo_sightings']}
+        for row in data['state_comparison']
+    ],
+}
+Path('inputs').mkdir(exist_ok=True)
+for name, rows in inputs.items():
+    Path('inputs', name).write_text(
+        json.dumps(rows, indent=2, ensure_ascii=False), encoding='utf-8'
+    )
+PY
 python3 create_merge.py \
-  --meteorites witnessed_meteorite_falls.json \
-  --ufo-by-year ufo_by_year.json \
-  --ufo-by-state ufo_by_state.json \
-  --out-dir .
+  --meteorites inputs/witnessed_meteorite_falls.json \
+  --ufo-by-year inputs/ufo_by_year.json \
+  --ufo-by-state inputs/ufo_by_state.json \
+  --out-dir replay
 ```
 
-The meteorite input is `witnessed_meteorite_falls.json` from [data-poems/witnessed-meteorite-falls](https://github.com/data-poems/witnessed-meteorite-falls). The two UFO inputs are lists of `{"year": ..., "count": ...}` and `{"state": ..., "count": ...}`; their counts are exactly the `ufo_sightings` columns in this file. Rerunning with those inputs reproduces the JSON here except for the `created` date. `python3 figures/make_chart.py` redraws the chart.
+The output in `replay/meteorites_ufos_detection_bias.json` matches the committed JSON except for the `metadata.created` date. To check it:
+
+```bash
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+original = json.loads(Path('meteorites_ufos_detection_bias.json').read_text())
+replayed = json.loads(Path('replay/meteorites_ufos_detection_bias.json').read_text())
+for dataset in (original, replayed):
+    dataset['metadata'].pop('created')
+assert original == replayed
+print('Replay matches, excluding metadata.created')
+PY
+```
+
+The original meteorite input was `witnessed_meteorite_falls.json` from [data-poems/witnessed-meteorite-falls](https://github.com/data-poems/witnessed-meteorite-falls). The original UFO inputs were lists of `{"year": ..., "count": ...}` and `{"state": ..., "count": ...}`. Their source revision identifiers and checksums, and the procedure that extracted the aggregates from the raw scrape, are not recorded here. The replay above recovers only the fields and counts retained in this dataset. An independent source rebuild remains unavailable without those inputs and extraction details; the source-rights questions below also remain unresolved.
+
+`python3 figures/make_chart.py` redraws the chart from the committed JSON.
 
 ## Sources and licensing
 

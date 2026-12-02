@@ -1,0 +1,13 @@
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# OS junk
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
